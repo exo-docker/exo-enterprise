@@ -175,6 +175,7 @@ jobs:
           dockerRegistry: ghcr.io
           attestImage: true
           attestSBOM: true
+          sbomFormat: cyclonedx-json
           attestImageRegistry: ghcr.io
           DOCKER_USERNAME: ${{ secrets.SWF_ACTOR }}
           DOCKER_PASSWORD: ${{ secrets.SWF_TOKEN }}
