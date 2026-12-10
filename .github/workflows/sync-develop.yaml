@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
 
 # The default GITHUB_TOKEN can't push to develop (protected: pull request
-# required), so the push uses the SWF_TOKEN secret, whose owner can bypass
-# that rule. The workflow token itself stays read-only.
+# required), so the push uses a GitHub App token (this org's App is a bypass
+# actor of that rule). The workflow token itself stays read-only.
 permissions:
   contents: read
 
@@ -24,12 +24,19 @@ jobs:
     name: Fast-forward develop to master
     runs-on: ubuntu-latest
     steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: develop
           fetch-depth: 0
           # credentials persisted for the push below
-          token: ${{ secrets.SWF_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Fast-forward develop
         env:
