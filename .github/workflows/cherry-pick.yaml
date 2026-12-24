@@ -1,0 +1,49 @@
+name: Cherry-pick to continuous-release-exo
+
+# Once a PR labelled cherry-pick:continuous-release-exo is merged, pushes its
+# commits to continuous-release-exo, which the continuous releases are built from.
+# Adding the label to an already merged PR works too.
+# pull_request_target gives merged fork PRs the secrets: no code of an unmerged PR
+# is ever checked out.
+on:
+  pull_request_target:
+    types: [ closed, labeled ]
+
+# The push uses a GitHub App token
+permissions:
+  contents: read
+
+jobs:
+  cherry-pick:
+    name: "Cherry-pick"
+    if: >-
+      github.event.pull_request.merged &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      contains(github.event.pull_request.labels.*.name, 'cherry-pick:continuous-release-exo') &&
+      (github.event.action == 'closed' || github.event.label.name == 'cherry-pick:continuous-release-exo')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write # push to continuous-release-exo
+          permission-pull-requests: write # comment on a conflict
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          # credentials persisted for the push below
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Cherry-pick and push
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TARGET: continuous-release-exo
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: .github/scripts/cherry-pick.sh

@@ -79,6 +79,7 @@ RUN --mount=type=secret,id=download_password,required=false set -e; \
 FROM ${BASE_IMAGE}
 
 ARG YQ_VERSION=v4.55.1
+# set by the release process
 ARG EXO_VERSION=7.3.0-M23
 # allow to override the list of addons to package by default
 ARG ADDONS="exo-jdbc-driver-mysql:2.3.1 exo-jdbc-driver-postgresql:2.5.6"

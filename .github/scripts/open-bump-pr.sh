@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Commits the modified tracked files on PREFIX+VERSION and opens a PR, then closes
-# the older bot PRs of the same PREFIX.
+# the older bot PRs of the same PREFIX. The PR is labelled so that it gets
+# cherry-picked to continuous-release-exo, which the continuous releases are built from.
 #
 # Usage: open-bump-pr.sh PREFIX VERSION TITLE BODY_FILE
 # Needs a checkout that can push, GH_TOKEN and BASE (target branch).
@@ -12,6 +13,7 @@ title=$3
 body=$4
 
 BOT_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+LABEL="cherry-pick:continuous-release-exo"
 
 # A closed PR counts too: a rejected version is not proposed again
 # Filtered on the owner: a fork PR with the same branch name must not block the update
@@ -40,7 +42,9 @@ else
     git push origin --delete "${branch}"
   fi
   git push origin "${branch}"
-  url=$(gh pr create --base "${BASE}" --head "${branch}" --title "${title}" --body-file "${body}")
+  # --force: creates the label, or updates it when it already exists
+  gh label create "${LABEL}" --force --color 5319e7 --description "To cherry-pick to continuous-release-exo"
+  url=$(gh pr create --base "${BASE}" --head "${branch}" --title "${title}" --body-file "${body}" --label "${LABEL}")
   echo "Opened ${url}"
 fi
 
