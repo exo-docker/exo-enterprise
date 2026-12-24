@@ -9,9 +9,9 @@
 # Run:      docker run -ti --rm --name=exo -p 80:8080 exoplatform/exo-enterprise
 #           docker run -d --name=exo -p 80:8080 exoplatform/exo-enterprise
 
-# pinned by digest for reproducible builds; refresh with:
-#   docker buildx imagetools inspect exoplatform/jdk:openjdk-21-ubuntu-2604
-ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-26@sha256:9b86e771b9d1f28b1ac6e904d94e10f77c0ea8f7b79d6a568220f43edb7abfb1
+# pinned by digest for reproducible builds, refreshed by the
+# "Update base image" workflow (.github/workflows/update-base-image.yaml)
+ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-2604@sha256:9b86e771b9d1f28b1ac6e904d94e10f77c0ea8f7b79d6a568220f43edb7abfb1
 
 # Fetch & unpack the eXo Platform archive, kept in its own stage so
 # build-only tools (curl, unzip) never ship in the runtime image
@@ -79,6 +79,7 @@ RUN --mount=type=secret,id=download_password,required=false set -e; \
 FROM ${BASE_IMAGE}
 
 ARG YQ_VERSION=v4.55.1
+# set by the release process
 ARG EXO_VERSION=8.0.0-20261223
 # allow to override the list of addons to package by default
 ARG ADDONS="exo-jdbc-driver-mysql:2.3.1 exo-jdbc-driver-postgresql:2.5.6"
