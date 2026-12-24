@@ -3,10 +3,10 @@ name: Cherry-pick to continuous-release-exo
 # Once a PR labelled cherry-pick:continuous-release-exo is merged, pushes its
 # commits to continuous-release-exo, which the continuous releases are built from.
 # Adding the label to an already merged PR works too.
-# pull_request_target gives merged fork PRs the secrets: no code of an unmerged PR
-# is ever checked out.
+# Not pull_request_target: GitHub blocks it by default on public repositories.
+# Fork PRs are skipped, as pull_request gives them no secrets.
 on:
-  pull_request_target:
+  pull_request:
     types: [ closed, labeled ]
 
 # The push uses a GitHub App token
@@ -18,6 +18,7 @@ jobs:
     name: "Cherry-pick"
     if: >-
       github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.base.ref == github.event.repository.default_branch &&
       contains(github.event.pull_request.labels.*.name, 'cherry-pick:continuous-release-exo') &&
       (github.event.action == 'closed' || github.event.label.name == 'cherry-pick:continuous-release-exo')
