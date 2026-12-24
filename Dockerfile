@@ -9,8 +9,8 @@
 # Run:      docker run -ti --rm --name=exo -p 80:8080 exoplatform/exo-enterprise
 #           docker run -d --name=exo -p 80:8080 exoplatform/exo-enterprise
 
-# pinned by digest for reproducible builds; refresh with:
-#   docker buildx imagetools inspect exoplatform/jdk:openjdk-25-ubuntu-2604
+# pinned by digest for reproducible builds, refreshed by the
+# "Update base image" workflow (.github/workflows/update-base-image.yaml)
 ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-2604@sha256:9b86e771b9d1f28b1ac6e904d94e10f77c0ea8f7b79d6a568220f43edb7abfb1
 
 # Fetch & unpack the eXo Platform archive, kept in its own stage so

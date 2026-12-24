@@ -1,0 +1,57 @@
+name: Update base image
+
+on:
+  schedule:
+    - cron: '30 6 * * *' # Every day at 6:30 AM UTC
+  workflow_dispatch:
+
+# The PR is opened with a GitHub App token, so that the build check runs on it
+# (PRs opened with GITHUB_TOKEN trigger no workflow). The App needs the
+# "Contents" and "Pull requests" write permissions.
+permissions:
+  contents: read
+
+concurrency:
+  group: update-base-image
+
+jobs:
+  update-base-image:
+    name: "Open a PR for a rebuilt base image"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write # push the update branch
+          permission-pull-requests: write # open the PR
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          # credentials persisted for the push below
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Update Dockerfile
+        id: update
+        run: .github/scripts/update-base-image.sh
+
+      - name: Create PR
+        if: steps.update.outputs.digest != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          IMAGE: ${{ steps.update.outputs.image }}
+          DIGEST: ${{ steps.update.outputs.digest }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          short=${DIGEST:7:12}
+          cat > "${RUNNER_TEMP}/body.md" <<BODY
+          Updates the pinned digest of \`${IMAGE}\` to \`${DIGEST}\`.
+
+          The tag was rebuilt: the build check on this PR verifies that the image still builds on amd64 and arm64.
+          BODY
+
+          .github/scripts/open-bump-pr.sh chore/base-image- "${short}" "chore: refresh the base image to ${short}" "${RUNNER_TEMP}/body.md"

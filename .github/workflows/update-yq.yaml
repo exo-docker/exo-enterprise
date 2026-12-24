@@ -1,0 +1,57 @@
+name: Update yq
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # Every day at 6 AM UTC
+  workflow_dispatch:
+
+# The PR is opened with a GitHub App token, so that the build check runs on it
+# (PRs opened with GITHUB_TOKEN trigger no workflow). The App needs the
+# "Contents" and "Pull requests" write permissions.
+permissions:
+  contents: read
+
+concurrency:
+  group: update-yq
+
+jobs:
+  update-yq:
+    name: "Open a PR for a new yq release"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write # push the update branch
+          permission-pull-requests: write # open the PR
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          # credentials persisted for the push below
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Update Dockerfile
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/update-yq.sh
+
+      - name: Create PR
+        if: steps.update.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          cat > "${RUNNER_TEMP}/body.md" <<BODY
+          Updates yq to [${VERSION}](https://github.com/mikefarah/yq/releases/tag/${VERSION}).
+
+          The pinned SHA-256 values were computed from the release assets and match the digests GitHub reports for them. The release signature is not verified: check the upstream release before merging.
+          BODY
+
+          .github/scripts/open-bump-pr.sh chore/yq- "${VERSION}" "chore: bump yq to ${VERSION}" "${RUNNER_TEMP}/body.md"
