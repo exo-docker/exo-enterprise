@@ -11,7 +11,7 @@
 
 # pinned by digest for reproducible builds; refresh with:
 #   docker buildx imagetools inspect exoplatform/jdk:openjdk-21-ubuntu-2604
-ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-26@sha256:624bee6a4ee262ca0c6e444d131d6bca514ee737c439657995b3c95e92200f9a
+ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-26@sha256:9b86e771b9d1f28b1ac6e904d94e10f77c0ea8f7b79d6a568220f43edb7abfb1
 
 # Fetch & unpack the eXo Platform archive, kept in its own stage so
 # build-only tools (curl, unzip) never ship in the runtime image
@@ -78,7 +78,7 @@ RUN --mount=type=secret,id=download_password,required=false set -e; \
 # Runtime image
 FROM ${BASE_IMAGE}
 
-ARG YQ_VERSION=v4.54.3
+ARG YQ_VERSION=v4.55.1
 ARG EXO_VERSION=8.0.0-20261223
 # allow to override the list of addons to package by default
 ARG ADDONS="exo-jdbc-driver-mysql:2.3.1 exo-jdbc-driver-postgresql:2.5.6"
@@ -131,9 +131,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # Download yq with architecture detection and checksum verification
 RUN YQ_ARCH=$(dpkg --print-architecture) && \
     if [ "$YQ_ARCH" = "amd64" ]; then \
-        YQ_SHA256="129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973"; \
+        YQ_SHA256="6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"; \
     elif [ "$YQ_ARCH" = "arm64" ]; then \
-        YQ_SHA256="89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67"; \
+        YQ_SHA256="69d0349df0e6b6bcedc7261d4672c09169505fbbbce277e4a20dcec8ee7580e9"; \
     else \
         echo "Unsupported architecture: $YQ_ARCH"; exit 1; \
     fi && \
