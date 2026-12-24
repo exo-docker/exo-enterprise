@@ -4,7 +4,7 @@
 
 | Image                                                       | JDK | eXo Platform             |
 | ----------------------------------------------------------- | --- | ------------------------ |
-| exoplatform/exo-enterprise:latest                           | 25  | 7.3.x Enterprise edition |
+| exoplatform/exo-enterprise:latest                           | 25  | 8.0.x Enterprise edition |
 | exoplatform/exo-enterprise:7.2_latest                       | 21  | 7.2.x Enterprise edition |
 | exoplatform/exo-enterprise:7.1_latest                       | 21  | 7.1.x Enterprise edition |
 | exoplatform/exo-enterprise:7.0_latest                       | 21  | 7.0.x Enterprise edition |
@@ -518,11 +518,11 @@ docker compose -f test/docker-compose-72-mysql.yml -p exo72mysql up
 # eXo Platform 7.2 + PostgreSQL
 docker compose -f test/docker-compose-72-pgsql.yml -p exo72pgsql up
 
-# eXo Platform 7.3 + MySQL
-docker compose -f test/docker-compose-73-mysql.yml -p exo73mysql up
+# eXo Platform 8.0 + MySQL
+docker compose -f test/docker-compose-80-mysql.yml -p exo80mysql up
 
-# eXo Platform 7.3 + PostgreSQL
-docker compose -f test/docker-compose-73-pgsql.yml -p exo73pgsql up
+# eXo Platform 8.0 + PostgreSQL
+docker compose -f test/docker-compose-80-pgsql.yml -p exo80pgsql up
 ```
 
 When everything is started you can use :
@@ -542,7 +542,7 @@ A [`docker-bake.hcl`](docker-bake.hcl) is also provided for `docker buildx bake`
 
     docker buildx bake              # host arch, loaded into the local docker as exoplatform/exo-enterprise:local
     docker buildx bake multiarch    # amd64 + arm64 with SBOM and provenance attestations, build cache only
-    EXO_VERSION=7.3.0-M18 docker buildx bake   # override the version (default: the Dockerfile's EXO_VERSION)
+    EXO_VERSION=8.8.0-M01 docker buildx bake   # override the version (default: the Dockerfile's EXO_VERSION)
     docker buildx build --check .   # lint the Dockerfile
 
 | ARGUMENT NAME    | MANDATORY | DEFAULT VALUE                        | DESCRIPTION                                                   |

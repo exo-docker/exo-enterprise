@@ -3,7 +3,7 @@
 #   docker buildx bake                 # build for the host arch, load into docker
 #   docker buildx bake multiarch       # amd64 + arm64, kept in the build cache only
 #   docker buildx bake --print         # show the resolved configuration
-#   EXO_VERSION=7.3.0-M18 docker buildx bake
+#   EXO_VERSION=8.8.0-M01 docker buildx bake
 #   docker buildx bake multiarch --push   # explicit opt-in to publish
 
 variable "EXO_VERSION" { default = null } # unset: the Dockerfile default applies

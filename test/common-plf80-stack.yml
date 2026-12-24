@@ -4,7 +4,7 @@ services:
     expose:
       - "80"
     volumes:
-      - ./conf/nginx-plf73.conf:/etc/nginx/nginx.conf:ro
+      - ./conf/nginx-plf80.conf:/etc/nginx/nginx.conf:ro
     networks:
       - front
       - mail
