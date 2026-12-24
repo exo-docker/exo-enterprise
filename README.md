@@ -164,7 +164,7 @@ Some add-ons are already installed in eXo image but you can install other one or
 
 | VARIABLE                 | MANDATORY | DEFAULT VALUE | DESCRIPTION                                                                                   |
 | ------------------------ | --------- | ------------- | --------------------------------------------------------------------------------------------- |
-| EXO_ADDONS_LIST          | NO        | -             | commas separated list of add-ons to install (ex: exo-jdbc-driver-postgresql:2.5.5)              |
+| EXO_ADDONS_LIST          | NO        | -             | commas separated list of add-ons to install (ex: exo-jdbc-driver-postgresql:2.5.6)              |
 | EXO_ADDONS_REMOVE_LIST   | NO        | -             | commas separated list of add-ons to uninstall (ex: exo-jdbc-driver-mysql) |
 | EXO_ADDONS_CATALOG_URL   | NO        | -             | The url of a valid eXo Catalog                                                                |
 | EXO_ADDONS_CONFLICT_MODE | NO        | -             | decision to make in case of file conflicts (overwrite, ignore or fail)                        |
@@ -547,7 +547,7 @@ A [`docker-bake.hcl`](docker-bake.hcl) is also provided for `docker buildx bake`
 
 | ARGUMENT NAME    | MANDATORY | DEFAULT VALUE                        | DESCRIPTION                                                   |
 | ---------------- | --------- | ------------------------------------ | ------------------------------------------------------------- |
-| ADDONS           | NO        | `exo-jdbc-driver-mysql:2.3.1 exo-jdbc-driver-postgresql:2.5.5` | a space separated list of add-ons to install                  |
+| ADDONS           | NO        | `exo-jdbc-driver-mysql:2.3.1 exo-jdbc-driver-postgresql:2.5.6` | a space separated list of add-ons to install                  |
 | EXO_VERSION      | NO        | latest stable version                | the full version number of the eXo Platform to package        |
 | DOWNLOAD_URL     | NO        | public download url                  | the full url where the eXo Platform binary must be downloaded |
 | DOWNLOAD_USER    | NO        | -                                    | a username to use for downloading the eXo Platform binary     |
@@ -561,7 +561,7 @@ If you want to bundle a particular list of add-ons :
 
 ```bash
 docker build \
-  --build-arg ADDONS="exo-jdbc-driver-postgresql:2.5.5 exo-staging-extension:2.6.0" \
+  --build-arg ADDONS="exo-jdbc-driver-postgresql:2.5.6 exo-staging-extension:2.6.0" \
   -t exoplatform/exo-enterprise:my_version .
 ```
 
