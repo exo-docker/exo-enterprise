@@ -18,7 +18,7 @@ ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-2604@sha256:8f0c24c1a549d05d77a
 FROM ${BASE_IMAGE} AS downloader
 
 # Build Arguments and environment variables
-ARG EXO_VERSION=8.0.0-20261223
+ARG EXO_VERSION=8.0.0-20261224
 # this allow to specify an eXo Platform download url
 ARG DOWNLOAD_URL
 # this allow to specifiy a user to download a protected binary
@@ -80,7 +80,7 @@ FROM ${BASE_IMAGE}
 
 ARG YQ_VERSION=v4.55.1
 # set by the release process
-ARG EXO_VERSION=8.0.0-20261223
+ARG EXO_VERSION=8.0.0-20261224
 # allow to override the list of addons to package by default
 ARG ADDONS="exo-jdbc-driver-mysql:2.3.1 exo-jdbc-driver-postgresql:2.5.6"
 # OCI image metadata, e.g.: --build-arg VCS_REF=$(git rev-parse --short HEAD) --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
