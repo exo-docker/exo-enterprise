@@ -182,6 +182,9 @@ EXO_ES_URL="${EXO_ES_SCHEME}://${EXO_ES_HOST}:${EXO_ES_PORT}"
 
 [ -z "${EXO_REGISTRATION}" ] && EXO_REGISTRATION="true"
 
+[ -z "${EXO_ROOT_PASSWORD_RANDOM}" ] && EXO_ROOT_PASSWORD_RANDOM=""
+[ -z "${EXO_ROOT_PASSWORD_FILE}" ] && EXO_ROOT_PASSWORD_FILE=""
+
 [ -z "${EXO_PROFILES}" ] && EXO_PROFILES="all"
 
 [ -z "${EXO_REWARDS_WALLET_ADMIN_KEY}" ] && EXO_REWARDS_WALLET_ADMIN_KEY="changeThisKey"
@@ -808,6 +811,23 @@ fi
 # Define a better place for eXo Platform license file
 # -----------------------------------------------------------------------------
 CATALINA_OPTS="${CATALINA_OPTS:-} -Dexo.license.path=/etc/exo"
+
+# First start of an 8.0+ platform: give root a random password, or the one held in a file, instead of showing the
+# account creation form. Only the path of the file goes on the command line, never the password.
+case "${EXO_ROOT_PASSWORD_RANDOM}" in
+  true)  CATALINA_OPTS="${CATALINA_OPTS} -Daccountsetup.root.password.random=true" ;;
+  false|"") ;;
+  *) echo "ERROR: EXO_ROOT_PASSWORD_RANDOM must be true or false"; exit 1 ;;
+esac
+if [ -n "${EXO_ROOT_PASSWORD_FILE}" ]; then
+  # CATALINA_OPTS is word-split by Tomcat: no spaces nor shell characters in the path (POSIX: catalina.sh runs under sh)
+  case "${EXO_ROOT_PASSWORD_FILE}" in
+    *[!A-Za-z0-9._/+-]* | [!/]* | /)
+      echo "ERROR: EXO_ROOT_PASSWORD_FILE must be an absolute path made of letters, digits, '.', '_', '/', '+' and '-'"
+      exit 1 ;;
+  esac
+  CATALINA_OPTS="${CATALINA_OPTS} -Daccountsetup.root.password.file=${EXO_ROOT_PASSWORD_FILE}"
+fi
 
 # -----------------------------------------------------------------------------
 # Fix CVE-2021-44228
