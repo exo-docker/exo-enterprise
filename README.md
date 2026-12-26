@@ -158,6 +158,21 @@ Inside the container, the file value overrides:
 EXO_DB_PASSWORD="supersecret"  # File content overrides due to _FORCE
 ```
 
+### Root password at the first start
+
+eXo Platform 8.0 and later. By default nothing changes: the platform's own behaviour applies (the account creation form). These variables give the `root` account a password instead. They only act on a platform that was never set up: an existing instance keeps its password.
+
+| VARIABLE                 | MANDATORY | DEFAULT VALUE | DESCRIPTION |
+|--------------------------|-----------|---------------|-------------|
+| EXO_ROOT_PASSWORD_RANDOM | NO        | -             | `true` generates a password, written to `/srv/exo/bootstrap/root-password` (readable by its owner only), to be changed at the first sign-in |
+| EXO_ROOT_PASSWORD_FILE   | NO        | -             | absolute path of a file in the container (a Docker secret, 1 KB at most) holding the password. It takes priority over the random one |
+
+The password is generated when the portal is first opened in a browser, not at startup; until then the health check does not answer 200, as with the account creation form. Then read it with:
+
+```bash
+docker exec <container> cat /srv/exo/bootstrap/root-password
+```
+
 ### Add-ons
 
 Some add-ons are already installed in eXo image but you can install other one or remove some of the pre-installed one :
