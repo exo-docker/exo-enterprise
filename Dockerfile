@@ -11,7 +11,7 @@
 
 # pinned by digest for reproducible builds, refreshed by the
 # "Update base image" workflow (.github/workflows/update-base-image.yaml)
-ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-2604@sha256:8f0c24c1a549d05d77a857a0d7c4f1acaa7eb39f9ec11a47620b5103a10d8ad5
+ARG BASE_IMAGE=exoplatform/jdk:openjdk-25-ubuntu-2604@sha256:e28a698e41de1bc670a27bd0544752deba4795034c8835c5b43f0291db0a89ad
 
 # Fetch & unpack the eXo Platform archive, kept in its own stage so
 # build-only tools (curl, unzip) never ship in the runtime image
