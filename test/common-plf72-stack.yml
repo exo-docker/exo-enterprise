@@ -4,12 +4,12 @@ services:
     expose:
       - "80"
     volumes:
-      - ./conf/nginx-plf73.conf:/etc/nginx/nginx.conf:ro
+      - ./conf/nginx-plf72.conf:/etc/nginx/nginx.conf:ro
     networks:
       - front
       - mail
   exo:
-    image: exoplatform/exo-enterprise:develop
+    image: exoplatform/exo-enterprise:7.2_latest
     environment:
       EXO_DB_NAME: exo
       EXO_DB_USER: exo
@@ -41,7 +41,7 @@ services:
       - back
       - mail
   mysql:
-    image: mysql:8.4.11
+    image: mysql:8.4.9
     environment:
       MYSQL_ROOT_PASSWORD: my-secret-pw
       MYSQL_DATABASE: exo
@@ -52,7 +52,7 @@ services:
     networks:
       - back
   pgsql:
-    image: postgres:17-alpine
+    image: postgres:17.0-alpine
     environment:
       POSTGRES_DB: exo
       POSTGRES_USER: exo
@@ -62,7 +62,7 @@ services:
     networks:
       - back
   es:
-    image: elasticsearch:9.4.5
+    image: elasticsearch:8.18.8
     volumes:
       - search_data:/usr/share/elasticsearch/data:rw
     environment:
@@ -75,10 +75,9 @@ services:
     networks:
       - back
   mail:
-    image: mailhog/mailhog
+    image: axllent/mailpit:v1.35.1
     environment:
-      MH_SMTP_BIND_ADDR: 0.0.0.0:1025
-      MH_UI_WEB_PATH: mail
+      MP_WEBROOT: mail
     networks:
       - back
       - mail
