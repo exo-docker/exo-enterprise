@@ -4,7 +4,15 @@
 
 | Image                                                       | JDK | eXo Platform             |
 | ----------------------------------------------------------- | --- | ------------------------ |
-| exoplatform/exo-enterprise:latest                           | 21  | 7.0.x Enterprise edition |
+| exoplatform/exo-enterprise:alpine                           | 25  | 8.0.x Enterprise edition (Alpine) |
+| exoplatform/exo-enterprise:latest                           | 25  | 8.0.x Enterprise edition |
+| exoplatform/exo-enterprise:7.2_latest                       | 21  | 7.2.x Enterprise edition |
+| exoplatform/exo-enterprise:7.1_latest                       | 21  | 7.1.x Enterprise edition |
+| exoplatform/exo-enterprise:7.0_latest                       | 21  | 7.0.x Enterprise edition |
+
+Alpine release tags carry an `-alpine` suffix, for example `8.0.0-M01_0-alpine`.
+
+> **Multi-Architecture Support**: Starting from version `7.2.0-M27`, eXo Platform Docker images are built for both `linux/amd64` and `linux/arm64` architectures. This allows running eXo Platform on Apple Silicon (M1/M2/M3), AWS Graviton, and other ARM64-based systems. Previous versions (7.0.x and 7.1.x) are amd64 only.
 
 The image is compatible with the following databases system :  `MySQL` (default) / `HSQLDB` / `PostgreSQL`
 
@@ -34,6 +42,7 @@ The image is compatible with the following databases system :  `MySQL` (default)
     - [Secrets in exo.properties](#secrets-in-exoproperties)
 - [Testing](#testing)
 - [Image build](#image-build)
+- [Image Signature](#image-signature)
 
 ## Configuration options
 
@@ -152,6 +161,21 @@ Inside the container, the file value overrides:
 EXO_DB_PASSWORD="supersecret"  # File content overrides due to _FORCE
 ```
 
+### Root password at the first start
+
+eXo Platform 8.0 and later. By default nothing changes: the platform's own behaviour applies (the account creation form). These variables give the `root` account a password instead. They only act on a platform that was never set up: an existing instance keeps its password.
+
+| VARIABLE                 | MANDATORY | DEFAULT VALUE | DESCRIPTION |
+|--------------------------|-----------|---------------|-------------|
+| EXO_ROOT_PASSWORD_RANDOM | NO        | -             | `true` generates a password, written to `/srv/exo/bootstrap/root-password` (readable by its owner only), to be changed at the first sign-in |
+| EXO_ROOT_PASSWORD_FILE   | NO        | -             | absolute path of a file in the container (a Docker secret, 1 KB at most) holding the password. It takes priority over the random one |
+
+The password is generated when the portal is first opened in a browser, not at startup; until then the health check does not answer 200, as with the account creation form. Then read it with:
+
+```bash
+docker exec <container> cat /srv/exo/bootstrap/root-password
+```
+
 ### Add-ons
 
 Some add-ons are already installed in eXo image but you can install other one or remove some of the pre-installed one :
@@ -208,6 +232,7 @@ The following environment variables can be passed to the container to configure 
 | ---------------------- | --------- | ------------- | ---------------------------------------------------------------------------- |
 | EXO_HTTP_THREAD_MAX    | NO        | `200`         | maximum number of threads in the tomcat http connector                       |
 | EXO_HTTP_THREAD_MIN    | NO        | `10`          | minimum number of threads ready in the tomcat http connector                 |
+| EXO_HTTP_HEADER_MAX    | NO        | `8192`        | maximum size (in bytes) allowed for the HTTP request headers in the Tomcat HTTP connector.                 |
 | EXO_ACCESS_LOG_ENABLED | NO        | `false`       | activate Tomcat access log with combine format and a daily log file rotation |
 | EXO_GZIP_ENABLED       | NO        | `true`        | activate Tomcat Gzip compression for assets mimetypes                        |
 | EXO_CONNECTION_TIMEOUT | NO        | `20000`       | Tomcat Connection timeout                                                    |
@@ -511,11 +536,11 @@ docker compose -f test/docker-compose-72-mysql.yml -p exo72mysql up
 # eXo Platform 7.2 + PostgreSQL
 docker compose -f test/docker-compose-72-pgsql.yml -p exo72pgsql up
 
-# eXo Platform 7.3 + MySQL
-docker compose -f test/docker-compose-73-mysql.yml -p exo73mysql up
+# eXo Platform 8.0 + MySQL
+docker compose -f test/docker-compose-80-mysql.yml -p exo80mysql up
 
-# eXo Platform 7.3 + PostgreSQL
-docker compose -f test/docker-compose-73-pgsql.yml -p exo73pgsql up
+# eXo Platform 8.0 + PostgreSQL
+docker compose -f test/docker-compose-80-pgsql.yml -p exo80pgsql up
 ```
 
 When everything is started you can use :
@@ -531,6 +556,13 @@ The simplest way to build this image is to use default values :
 
 This will produce an image with the current eXo Platform enterprise version and the bundled JDBC driver add-ons.
 
+A [`docker-bake.hcl`](docker-bake.hcl) is also provided for `docker buildx bake` (nothing is pushed unless you pass `--push`):
+
+    docker buildx bake              # host arch, loaded into the local docker as exoplatform/exo-enterprise:local
+    docker buildx bake multiarch    # amd64 + arm64 with SBOM and provenance attestations, build cache only
+    EXO_VERSION=8.8.0-M01 docker buildx bake   # override the version (default: the Dockerfile's EXO_VERSION)
+    docker buildx build --check .   # lint the Dockerfile
+
 | ARGUMENT NAME    | MANDATORY | DEFAULT VALUE                        | DESCRIPTION                                                   |
 | ---------------- | --------- | ------------------------------------ | ------------------------------------------------------------- |
 | ADDONS           | NO        | `exo-jdbc-driver-mysql:2.3.1 exo-jdbc-driver-postgresql:2.5.6` | a space separated list of add-ons to install                  |
@@ -538,6 +570,9 @@ This will produce an image with the current eXo Platform enterprise version and 
 | DOWNLOAD_URL     | NO        | public download url                  | the full url where the eXo Platform binary must be downloaded |
 | DOWNLOAD_USER    | NO        | -                                    | a username to use for downloading the eXo Platform binary     |
 | ARCHIVE_BASE_DIR | NO        | platform-${EXO_VERSION}              | Platform directory in the archive used for the installation   |
+| EXO_ZIP_SHA256   | NO        | published `${DOWNLOAD_URL}.sha256`   | expected sha256 checksum of the downloaded archive, overriding the checksum eXo publishes alongside the release; the build fails if it doesn't match |
+| VCS_REF          | NO        | -                                    | git commit sha recorded in the `org.opencontainers.image.revision` label |
+| BUILD_DATE       | NO        | -                                    | RFC3339 build timestamp recorded in the `org.opencontainers.image.created` label |
 
 If you want to bundle a particular list of add-ons :
 
@@ -573,3 +608,93 @@ docker build \
 ```
 
 The password will be required during the build at the download step.
+
+For a non-interactive/CI build, pass the password as a [BuildKit secret](https://docs.docker.com/build/building/secrets/) instead so it never ends up in the build output or image layers:
+
+```bash
+docker build \
+  --secret id=download_password,src=./download-password.txt \
+  --build-arg DOWNLOAD_URL=http://my.host/my-own-download-link.zip \
+  --build-arg DOWNLOAD_USER=my-username \
+  -t exoplatform/exo-enterprise:my_version .
+```
+
+## Image Signature
+
+eXo Enterprise docker images are signed with [cosign](https://github.com/sigstore/cosign) tool from Docker Hub.
+
+In order to verify the signature of the eXo Enterprise docker image, please install the "cosign" command line tool. Then please follow these instructions:
+
+1. Download the public key from <https://www.exoplatform.com/security/container-signing> and save it to `cosign.pub` file:
+
+    ```text
+    -----BEGIN PUBLIC KEY-----
+    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgYKR7SoWbXjHya1Bc2Ih3kX8wv8w
+    Y7StaVsRXzbcIL0jECiKzKarPxQQ69uVmZ6c0JEVQhBeN9w3pr75D4o2/A==
+    -----END PUBLIC KEY-----
+    ```
+
+2. Execute the following command:
+
+    ```bash
+    cosign verify --key cosign.pub exoplatform/exo-enterprise:<tag>
+    ```
+
+    *Example:*
+
+    ```bash
+    cosign verify --key cosign.pub exoplatform/exo-enterprise:7.2.1_0
+    ```
+
+    Output:
+
+    ```json
+    [{"critical":{"identity":{"docker-reference":"index.docker.io/exoplatform/exo-enterprise"},"image":{"docker-manifest-digest":"sha256:566a2fb402e6d39ee0b9644c3c939a8e399531be14776fc196691eb70c58105f"},"type":"cosign container image signature"},"optional":{"Bundle":{"SignedEntryTimestamp":"MEQCIExcjRoxvKnCZzNag2TDIN+xe2uqRzjYTS696U8ezJxBAiBCFpmqKju4LEoU9hIl5aFYcQg0TCiSQTy04tMM3qJHOw==","Payload":{"body":"eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoiaGFzaGVkcmVrb3JkIiwic3BlYyI6eyJkYXRhIjp7Imhhc2giOnsiYWxnb3JpdGhtIjoic2hhMjU2IiwidmFsdWUiOiJiOTY5M2M1OWZiMjhlYWMxNTZmNjFkYTU2YzYwMDFjZTVlNmY3YTY1ODg0NjI2Y2Q1OTM0OTA1MTEyY2IyZjMxIn19LCJzaWduYXR1cmUiOnsiY29udGVudCI6Ik1FVUNJUUR5VU5hdG1VS28wdWFOcDVyVVpqdUk1cERDY293OHlHaHBpRGdiZWFZNXh3SWdDamdrMERkd2hldERFUG5sMHdZRnVrZFpGeC9KLyt1aHhtelVMTExDQWgwPSIsInB1YmxpY0tleSI6eyJjb250ZW50IjoiTFMwdExTMUNSVWRKVGlCUVZVSk1TVU1nUzBWWkxTMHRMUzBLVFVacmQwVjNXVWhMYjFwSmVtb3dRMEZSV1VsTGIxcEplbW93UkVGUlkwUlJaMEZGWjFsTFVqZFRiMWRpV0dwSWVXRXhRbU15U1dnemExZzRkM1k0ZHdwWk4xTjBZVlp6VWxoNlltTkpUREJxUlVOcFMzcExZWEpRZUZGUk5qbDFWbTFhTm1Nd1NrVldVV2hDWlU0NWR6TndjamMxUkRSdk1pOUJQVDBLTFMwdExTMUZUa1FnVUZWQ1RFbERJRXRGV1MwdExTMHRDZz09In19fX0=","integratedTime":1785423004,"logIndex":2291368533,"logID":"c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d"}}}}]
+    ```
+
+### Notation (Notary Project)
+
+The images published on Docker Hub (`exoplatform/exo-enterprise`) and on `ghcr.io/exoplatform/exo-enterprise` are also signed with [Notation](https://notaryproject.dev) (Notary Project), as an alternative to cosign. One signature covers every tag pointing at the same digest.
+
+To verify an image, install the `notation` command line tool, then:
+
+1. Download the eXo signing certificate ([`notation-signing.crt`](https://raw.githubusercontent.com/exo-docker/exo-enterprise/develop/notation-signing.crt), also published at <https://www.exoplatform.com/security/container-signing-notation.crt>) and check its fingerprint:
+
+    ```bash
+    openssl x509 -in notation-signing.crt -noout -fingerprint -sha256
+    ```
+
+    ```text
+    sha256 Fingerprint=8C:A6:2F:D8:F3:3D:45:C4:47:F2:35:82:2A:08:20:89:70:95:DE:CF:0F:04:5A:0C:C8:96:20:D8:2E:76:9C:4E
+    ```
+
+    Then add it to a trust store:
+
+    ```bash
+    notation cert add --type ca --store exo notation-signing.crt
+    ```
+
+2. Import a trust policy that scopes the certificate to the eXo Enterprise images (`trustpolicy.json`):
+
+    ```json
+    {
+      "version": "1.0",
+      "trustPolicies": [{
+        "name": "exo",
+        "registryScopes": ["docker.io/exoplatform/exo-enterprise", "ghcr.io/exoplatform/exo-enterprise"],
+        "signatureVerification": {"level": "strict"},
+        "trustStores": ["ca:exo"],
+        "trustedIdentities": ["*"]
+      }]
+    }
+    ```
+
+    ```bash
+    notation policy import trustpolicy.json
+    ```
+
+3. Verify the image:
+
+    ```bash
+    notation verify docker.io/exoplatform/exo-enterprise:<tag>
+    ```
